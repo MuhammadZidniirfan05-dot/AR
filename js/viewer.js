@@ -780,9 +780,14 @@ if (!organ) {
   const btnTts = document.getElementById("btn-tts");
   let handleTtsLangChange = null;
   if (btnTts) {
-    if (!("speechSynthesis" in window)) {
+    const canPlayNarration =
+      typeof createNarrationPlayer === "function" &&
+      (typeof Audio !== "undefined" || "speechSynthesis" in window);
+    if (!canPlayNarration) {
       btnTts.hidden = true;
     } else {
+      const organNarrationPlayer = createNarrationPlayer();
+
       function buildNarrationText() {
         const organText = getOrganText(organ);
         const penyakitNarration = Array.isArray(organText.penyakit)
@@ -801,37 +806,37 @@ if (!organ) {
         btnTts.setAttribute("aria-label", t("ttsReadAria"));
       }
 
+      const stopSpeech = () => {
+        organNarrationPlayer.stop();
+        resetTtsButton();
+      };
+
       resetTtsButton();
 
       btnTts.addEventListener("click", () => {
-        if (window.speechSynthesis.speaking) {
-          window.speechSynthesis.cancel();
-          resetTtsButton();
+        if (organNarrationPlayer.isPlaying()) {
+          stopSpeech();
           return;
         }
 
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(buildNarrationText());
-        utterance.lang = getCurrentLang() === "en" ? "en-US" : "id-ID";
-        utterance.onend = resetTtsButton;
-        utterance.onerror = resetTtsButton;
+        const activeLang = getCurrentLang() === "en" ? "en" : "id";
+        const audioSrc = `audio/organs/${organ.id}-${activeLang}.mp3`;
 
         btnTts.textContent = t("ttsStop");
         btnTts.classList.add("speaking");
         btnTts.setAttribute("aria-pressed", "true");
         btnTts.setAttribute("aria-label", t("ttsStopAria"));
-        window.speechSynthesis.speak(utterance);
-      });
 
-      const stopSpeech = () => {
-        if (window.speechSynthesis.speaking) {
-          window.speechSynthesis.cancel();
-        }
-      };
+        organNarrationPlayer.play({
+          audioSrc,
+          fallbackText: buildNarrationText(),
+          lang: activeLang,
+          onEnd: resetTtsButton
+        });
+      });
 
       handleTtsLangChange = () => {
         stopSpeech();
-        resetTtsButton();
       };
 
       window.addEventListener("pagehide", stopSpeech);
