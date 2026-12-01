@@ -1258,3 +1258,313 @@ function initTheme() {
 if (typeof document !== "undefined") {
   initTheme();
 }
+
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  try {
+    window.speechSynthesis.getVoices();
+    if (typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        window.speechSynthesis.getVoices();
+      });
+    }
+  } catch (err) {
+    // Abaikan jika inisialisasi daftar suara gagal
+  }
+}
+
+function pickBestSpeechVoice(lang) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    return null;
+  }
+  let voices = [];
+  try {
+    voices = window.speechSynthesis.getVoices();
+  } catch (err) {
+    return null;
+  }
+  if (!Array.isArray(voices) || voices.length === 0) {
+    return null;
+  }
+
+  const prefix = lang === "en" ? "en" : "id";
+  const langVoices = voices.filter(v => {
+    const vLang = String(v.lang || "").toLowerCase();
+    return (
+      vLang === prefix ||
+      vLang.startsWith(`${prefix}-`) ||
+      vLang.startsWith(`${prefix}_`)
+    );
+  });
+  if (langVoices.length === 0) {
+    return null;
+  }
+
+  const preferredKeywords =
+    prefix === "en"
+      ? [
+          "jenny",
+          "aria",
+          "natural",
+          "neural",
+          "online",
+          "google us english",
+          "google",
+          "samantha",
+          "karen",
+          "daniel"
+        ]
+      : [
+          "gadis",
+          "ardi",
+          "natural",
+          "neural",
+          "online",
+          "google bahasa indonesia",
+          "google",
+          "damayanti"
+        ];
+
+  for (let i = 0; i < preferredKeywords.length; i += 1) {
+    const keyword = preferredKeywords[i];
+    const match = langVoices.find(v =>
+      String(v.name || "").toLowerCase().includes(keyword)
+    );
+    if (match) {
+      return match;
+    }
+  }
+
+  return langVoices[0];
+}
+
+function splitSpeechChunks(text) {
+  const cleaned = String(text || "")
+    .replace(/CO\u2082/g, "CO2")
+    .replace(/O\u2082/g, "O2")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) {
+    return [];
+  }
+
+  const rawSentences = cleaned.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleaned];
+  const chunks = [];
+  let buffer = "";
+
+  rawSentences.forEach(part => {
+    const sentence = part.trim();
+    if (!sentence) {
+      return;
+    }
+    if (!buffer) {
+      if (sentence.length <= 180) {
+        buffer = sentence;
+      } else {
+        const subParts = sentence.split(/,\s*/);
+        subParts.forEach(sub => {
+          const piece = sub.trim();
+          if (!piece) {
+            return;
+          }
+          if (buffer && `${buffer}, ${piece}`.length <= 180) {
+            buffer = `${buffer}, ${piece}`;
+          } else {
+            if (buffer) {
+              chunks.push(buffer);
+            }
+            buffer = piece;
+          }
+        });
+      }
+    } else if (`${buffer} ${sentence}`.length <= 180) {
+      buffer = `${buffer} ${sentence}`;
+    } else {
+      chunks.push(buffer);
+      buffer = sentence;
+    }
+  });
+
+  if (buffer) {
+    chunks.push(buffer);
+  }
+  return chunks;
+}
+
+function createNarrationPlayer() {
+  let playbackToken = 0;
+  let currentAudio = null;
+  let playingState = false;
+
+  function clearAudioInstance() {
+    if (!currentAudio) {
+      return;
+    }
+    const audioRef = currentAudio;
+    currentAudio = null;
+    audioRef.onended = null;
+    audioRef.onerror = null;
+    try {
+      audioRef.pause();
+      audioRef.currentTime = 0;
+    } catch (err) {
+      // Abaikan kesalahan saat menghentikan pemutaran audio
+    }
+  }
+
+  function stop() {
+    playbackToken += 1;
+    playingState = false;
+    clearAudioInstance();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (err) {
+        // Abaikan jika pembatalan speechSynthesis gagal
+      }
+    }
+  }
+
+  function playFallbackSpeech(text, lang, token, onEnd) {
+    if (token !== playbackToken) {
+      return;
+    }
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      playingState = false;
+      if (typeof onEnd === "function") {
+        onEnd();
+      }
+      return;
+    }
+
+    const chunks = splitSpeechChunks(text);
+    if (chunks.length === 0) {
+      playingState = false;
+      if (typeof onEnd === "function") {
+        onEnd();
+      }
+      return;
+    }
+
+    try {
+      window.speechSynthesis.cancel();
+    } catch (err) {
+      // Abaikan
+    }
+
+    const voice = pickBestSpeechVoice(lang);
+    const speechLang = lang === "en" ? "en-US" : "id-ID";
+    let chunkIndex = 0;
+
+    function speakNextChunk() {
+      if (token !== playbackToken) {
+        return;
+      }
+      if (chunkIndex >= chunks.length) {
+        playingState = false;
+        if (typeof onEnd === "function") {
+          onEnd();
+        }
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+      utterance.lang = voice && voice.lang ? voice.lang : speechLang;
+      if (voice) {
+        utterance.voice = voice;
+      }
+      utterance.rate = 0.96;
+      utterance.pitch = 1.0;
+
+      utterance.onend = () => {
+        if (token !== playbackToken) {
+          return;
+        }
+        chunkIndex += 1;
+        speakNextChunk();
+      };
+
+      utterance.onerror = () => {
+        if (token !== playbackToken) {
+          return;
+        }
+        playingState = false;
+        if (typeof onEnd === "function") {
+          onEnd();
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    speakNextChunk();
+  }
+
+  function play(options) {
+    const opts = options || {};
+    const audioSrc = opts.audioSrc || "";
+    const fallbackText = opts.fallbackText || "";
+    const lang = opts.lang === "en" ? "en" : "id";
+    const onEnd = opts.onEnd;
+
+    stop();
+    const token = playbackToken;
+    playingState = true;
+
+    if (typeof Audio !== "undefined" && audioSrc) {
+      let fallbackTriggered = false;
+      const triggerFallback = () => {
+        if (fallbackTriggered || token !== playbackToken) {
+          return;
+        }
+        fallbackTriggered = true;
+        clearAudioInstance();
+        playFallbackSpeech(fallbackText, lang, token, onEnd);
+      };
+
+      const audio = new Audio(audioSrc);
+      audio.preload = "auto";
+      currentAudio = audio;
+
+      audio.onended = () => {
+        if (token !== playbackToken) {
+          return;
+        }
+        clearAudioInstance();
+        playingState = false;
+        if (typeof onEnd === "function") {
+          onEnd();
+        }
+      };
+
+      audio.onerror = () => {
+        triggerFallback();
+      };
+
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(err => {
+          if (token !== playbackToken) {
+            return;
+          }
+          if (err && err.name === "AbortError") {
+            return;
+          }
+          triggerFallback();
+        });
+      }
+      return;
+    }
+
+    playFallbackSpeech(fallbackText, lang, token, onEnd);
+  }
+
+  function isPlaying() {
+    return playingState;
+  }
+
+  return {
+    play,
+    stop,
+    isPlaying
+  };
+}

@@ -11,11 +11,15 @@ let selectedOrganId = validInitialOrgan ? validInitialOrgan.id : "all";
 let activeSpeakingId = null;
 let activeSpeakButton = null;
 const filterBtnMap = {};
-const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+const canSpeak =
+  typeof window !== "undefined" &&
+  typeof createNarrationPlayer === "function" &&
+  (typeof Audio !== "undefined" || "speechSynthesis" in window);
+const glossaryNarrationPlayer = canSpeak ? createNarrationPlayer() : null;
 
 function stopGlossarySpeech() {
-  if (canSpeak && window.speechSynthesis.speaking) {
-    window.speechSynthesis.cancel();
+  if (glossaryNarrationPlayer) {
+    glossaryNarrationPlayer.stop();
   }
   if (activeSpeakButton) {
     activeSpeakButton.textContent = t("glossarySpeak");
@@ -27,37 +31,36 @@ function stopGlossarySpeech() {
 }
 
 function speakGlossaryItem(itemText, btn) {
-  if (!canSpeak) {
+  if (!canSpeak || !glossaryNarrationPlayer) {
     return;
   }
-  if (activeSpeakingId === itemText.id && window.speechSynthesis.speaking) {
+  if (activeSpeakingId === itemText.id && glossaryNarrationPlayer.isPlaying()) {
     stopGlossarySpeech();
     return;
   }
 
   stopGlossarySpeech();
 
-  const utterance = new SpeechSynthesisUtterance(
-    `${itemText.istilah}. ${itemText.definisi}`
-  );
-  utterance.lang = getCurrentLang() === "en" ? "en-US" : "id-ID";
-  utterance.onend = () => {
-    if (activeSpeakingId === itemText.id) {
-      stopGlossarySpeech();
-    }
-  };
-  utterance.onerror = () => {
-    if (activeSpeakingId === itemText.id) {
-      stopGlossarySpeech();
-    }
-  };
+  const activeLang = getCurrentLang() === "en" ? "en" : "id";
+  const audioSrc = `audio/glossary/${itemText.id}-${activeLang}.mp3`;
+  const currentId = itemText.id;
 
-  activeSpeakingId = itemText.id;
+  activeSpeakingId = currentId;
   activeSpeakButton = btn;
   btn.textContent = t("glossaryStop");
   btn.classList.add("is-speaking");
   btn.setAttribute("aria-pressed", "true");
-  window.speechSynthesis.speak(utterance);
+
+  glossaryNarrationPlayer.play({
+    audioSrc,
+    fallbackText: `${itemText.istilah}. ${itemText.definisi}`,
+    lang: activeLang,
+    onEnd: () => {
+      if (activeSpeakingId === currentId) {
+        stopGlossarySpeech();
+      }
+    }
+  });
 }
 
 function updateUrlParam() {
