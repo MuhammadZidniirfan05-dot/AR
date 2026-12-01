@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="fcTitle">Flashcard Hafalan | AR Organ Tubuh</title>
+  <meta name="description" content="Latih hafalan bagian anatomi 3D dan istilah medis organ tubuh manusia dengan kartu bolak-balik interaktif.">
+  <meta property="og:title" content="Flashcard Hafalan | AR Organ Tubuh">
+  <meta property="og:description" content="Kartu bolak-balik 3D interaktif untuk menghafal bagian organ dan istilah anatomi manusia.">
+  <meta property="og:image" content="img/jantung.webp">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <script>try{const s=localStorage.getItem("ar-organ-theme");const t=(s==="dark"||s==="sepia"||s==="light")?s:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container detail-header">
+      <a class="back-link" href="index.html" data-i18n="backToList">&larr; Kembali ke Daftar</a>
+      <div class="detail-header-right">
+        <span class="brand-name" data-i18n="brandFlashcard">Flashcard Hafalan</span>
+        <button id="lang-toggle" class="btn-lang" type="button" aria-label="Ganti ke Bahasa Inggris">EN</button>
+        <button id="theme-toggle" class="btn-theme" type="button" aria-label="Ubah tema">Sepia</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container flashcard-main">
+    <section class="flashcard-hero">
+      <div class="flashcard-hero-text">
+        <h1 data-i18n="fcHeading">Flashcard Hafalan Anatomi</h1>
+        <p data-i18n="fcLead">Latih ingatanmu dengan membalik kartu bagian 3D dan istilah medis, dengarkan suaranya, lalu tandai yang sudah dikuasai.</p>
+      </div>
+      <div class="flashcard-hero-meta">
+        <span id="fc-mastered-badge" class="fc-mastered-badge" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="flashcard-controls">
+      <div id="fc-deck-tabs" class="view-switcher fc-deck-switcher" role="group" aria-label="Pilih kategori dek kartu" data-i18n-aria-label="fcDeckGroupAria">
+        <button id="fc-tab-all" class="view-btn is-active" type="button" data-deck="all" aria-pressed="true"></button>
+        <button id="fc-tab-hotspot" class="view-btn" type="button" data-deck="hotspot" aria-pressed="false"></button>
+        <button id="fc-tab-glossary" class="view-btn" type="button" data-deck="glossary" aria-pressed="false"></button>
+      </div>
+
+      <div class="flashcard-controls-right">
+        <label class="sr-only" for="fc-organ-select" data-i18n="fcOrganFilterAria">Filter kartu berdasarkan organ</label>
+        <select id="fc-organ-select" class="compare-select fc-organ-select" aria-label="Filter kartu berdasarkan organ" data-i18n-aria-label="fcOrganFilterAria"></select>
+        <button id="fc-shuffle" class="btn-secondary fc-tool-btn" type="button" data-i18n="fcShuffle">Acak Kartu</button>
+        <button id="fc-reset-progress" class="btn-ghost fc-reset-btn" type="button" data-i18n="fcResetProgress">Reset Hafalan</button>
+      </div>
+    </section>
+
+    <div id="fc-play-area" class="flashcard-play-area">
+      <div class="flashcard-progress-wrap">
+        <div class="quiz-top">
+          <span id="fc-progress-text" class="quiz-mode"></span>
+          <span id="fc-session-stats" class="quiz-progress"></span>
+        </div>
+        <div class="quiz-bar" aria-hidden="true">
+          <div id="fc-bar-fill" class="quiz-bar-fill"></div>
+        </div>
+      </div>
+
+      <div id="fc-stage" class="flashcard-stage">
+        <div id="fc-card" class="flashcard-card" tabindex="0">
+          <div class="flashcard-inner">
+            <div class="flashcard-face flashcard-front">
+              <div class="flashcard-face-top">
+                <div class="flashcard-badges">
+                  <span id="fc-front-organ" class="organ-system-badge"></span>
+                  <span id="fc-front-type" class="fc-type-badge"></span>
+                </div>
+                <span id="fc-known-pill" class="fc-known-pill" data-i18n="fcMasteredBadgeCard" hidden>Sudah Dikuasai</span>
+              </div>
+              <div class="flashcard-face-center">
+                <h2 id="fc-front-term" class="flashcard-term"></h2>
+              </div>
+              <p class="flashcard-hint" data-i18n="fcFlipHint">Klik kartu atau tekan Spasi untuk melihat jawaban</p>
+            </div>
+
+            <div class="flashcard-face flashcard-back">
+              <div class="flashcard-face-top">
+                <div class="flashcard-badges">
+                  <span id="fc-back-organ" class="organ-system-badge"></span>
+                  <span id="fc-back-type" class="fc-type-badge"></span>
+                </div>
+                <button id="fc-speak" class="glossary-speak-btn fc-speak-btn" type="button" aria-pressed="false">Dengar</button>
+              </div>
+              <div class="flashcard-back-body">
+                <h2 id="fc-back-term" class="flashcard-back-title"></h2>
+                <p id="fc-back-desc" class="flashcard-back-desc"></p>
+              </div>
+              <div class="flashcard-back-footer">
+                <span class="flashcard-hint-back" data-i18n="fcFlipHintBack">Klik area kartu untuk kembali ke sisi depan</span>
+                <a id="fc-organ-link" class="glossary-open-link" href="index.html" data-i18n="fcOpenOrgan">Lihat Organ 3D &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard-actions">
+        <button id="fc-btn-repeat" class="btn-secondary fc-action-btn fc-action-repeat" type="button" data-i18n="fcBtnRepeat">&larr; Ulangi Lagi</button>
+        <button id="fc-btn-flip" class="btn-secondary fc-action-btn fc-action-flip" type="button" data-i18n="fcBtnFlip">Balik Kartu</button>
+        <button id="fc-btn-known" class="btn-quiz fc-action-btn fc-action-known" type="button" data-i18n="fcBtnKnown">Sudah Hafal &rarr;</button>
+      </div>
+
+      <p class="flashcard-shortcuts" data-i18n="fcShortcuts">Pintasan keyboard: Spasi = Balik Kartu &bull; Panah Kiri = Ulangi Lagi &bull; Panah Kanan = Sudah Hafal</p>
+    </div>
+
+    <section id="fc-complete" class="quiz-card quiz-result flashcard-complete" hidden aria-live="polite">
+      <h2 data-i18n="fcCompleteTitle">Sesi Latihan Selesai!</h2>
+      <p id="fc-complete-summary" class="result-score"></p>
+      <div class="result-actions">
+        <button id="fc-review-again" class="btn-quiz" type="button"></button>
+        <button id="fc-restart-deck" class="btn-secondary" type="button" data-i18n="fcRestartDeck">Mulai Ulang Dek</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p data-i18n="commonFooter">AR Organ Tubuh &mdash; Media Edukasi Anatomi 3D</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/flashcard.js"></script>
+</body>
+</html>
