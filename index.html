@@ -8,6 +8,12 @@
   <meta property="og:title" content="AR Organ Tubuh">
   <meta property="og:description" content="Jelajahi anatomi 6 organ tubuh manusia dalam 3D dan Augmented Reality langsung dari browser.">
   <meta property="og:image" content="img/jantung.webp">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="AR Organ">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
   <script>try{const s=localStorage.getItem("ar-organ-theme");const t=(s==="dark"||s==="sepia"||s==="light")?s:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}catch(e){}</script>
   <link rel="stylesheet" href="css/style.css">
@@ -25,6 +31,7 @@
         <a class="btn-ghost" href="glossary.html" data-i18n="navGlossary">Glosarium</a>
         <a class="btn-ghost" href="compare.html" data-i18n="navCompare">Bandingkan</a>
         <a class="btn-quiz" href="quiz.html" data-i18n="navQuiz">Kuis</a>
+        <button id="btn-install-app" class="btn-install" type="button" data-i18n="navInstallApp" data-i18n-aria-label="navInstallAria" aria-label="Pasang AR Organ Tubuh sebagai aplikasi" hidden>Pasang App</button>
         <button id="lang-toggle" class="btn-lang" type="button" aria-label="Ganti ke Bahasa Inggris">EN</button>
         <button id="theme-toggle" class="btn-theme" type="button" aria-label="Ubah tema">Sepia</button>
       </div>

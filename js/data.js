@@ -1227,6 +1227,15 @@ function applyTheme(theme) {
   const validTheme =
     theme === "dark" || theme === "sepia" || theme === "light" ? theme : "light";
   document.documentElement.dataset.theme = validTheme;
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeColorMeta) {
+    const colorMap = {
+      light: "#2563eb",
+      sepia: "#f4ecdc",
+      dark: "#0b1120"
+    };
+    themeColorMeta.setAttribute("content", colorMap[validTheme] || "#2563eb");
+  }
   const toggleBtn = document.getElementById("theme-toggle");
   if (toggleBtn) {
     const labels = getThemeButtonLabels(validTheme);
@@ -1567,4 +1576,69 @@ function createNarrationPlayer() {
     stop,
     isPlaying
   };
+}
+
+function initPwa() {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  const isSecureContextForSw =
+    location.protocol === "https:" ||
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1";
+
+  if ("serviceWorker" in navigator && isSecureContextForSw) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {
+        // Abaikan jika pendaftaran Service Worker dibatasi
+      });
+    });
+  }
+
+  const installBtn = document.getElementById("btn-install-app");
+  let deferredInstallPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installBtn) {
+      installBtn.hidden = false;
+    }
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) {
+        return;
+      }
+      installBtn.disabled = true;
+      try {
+        await deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          installBtn.hidden = true;
+        }
+      } catch (err) {
+        // Abaikan jika dialog instalasi dibatalkan
+      } finally {
+        deferredInstallPrompt = null;
+        installBtn.disabled = false;
+        if (!deferredInstallPrompt) {
+          installBtn.hidden = true;
+        }
+      }
+    });
+  }
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (installBtn) {
+      installBtn.hidden = true;
+    }
+  });
+}
+
+if (typeof document !== "undefined") {
+  initPwa();
 }
