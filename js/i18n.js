@@ -208,7 +208,9 @@ const I18N = {
     fcRestartDeck: "Mulai Ulang Dek",
     fcShortcuts: "Pintasan keyboard: Spasi = Balik Kartu \u2022 Panah Kiri = Ulangi Lagi \u2022 Panah Kanan = Sudah Hafal",
     fcCardAria: "Kartu flashcard: {term}. Klik atau tekan Enter untuk membalik kartu.",
-    fcMasteredBadgeCard: "Sudah Dikuasai"
+    fcMasteredBadgeCard: "Sudah Dikuasai",
+    navInstallApp: "Pasang App",
+    navInstallAria: "Pasang AR Organ Tubuh sebagai aplikasi"
   },
   en: {
     brandName: "AR Human Organs",
@@ -419,7 +421,9 @@ const I18N = {
     fcRestartDeck: "Restart Full Deck",
     fcShortcuts: "Keyboard shortcuts: Space = Flip Card \u2022 Left Arrow = Study Again \u2022 Right Arrow = Got It",
     fcCardAria: "Flashcard: {term}. Click or press Enter to flip card.",
-    fcMasteredBadgeCard: "Mastered"
+    fcMasteredBadgeCard: "Mastered",
+    navInstallApp: "Install App",
+    navInstallAria: "Install AR Human Organs as an app"
   }
 };
 

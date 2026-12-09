@@ -1,0 +1,84 @@
+{
+  "id": "/",
+  "name": "AR Organ Tubuh — Edukasi Anatomi 3D",
+  "short_name": "AR Organ",
+  "description": "Media edukasi anatomi organ tubuh manusia interaktif dalam 3D, Augmented Reality (AR), simulasi fisiologi, flashcard, glosarium, dan kuis.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "lang": "id",
+  "categories": ["education", "medical"],
+  "icons": [
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kuis Anatomi",
+      "short_name": "Kuis",
+      "url": "/quiz.html",
+      "icons": [
+        {
+          "src": "img/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Flashcard Hafalan",
+      "short_name": "Flashcard",
+      "url": "/flashcard.html",
+      "icons": [
+        {
+          "src": "img/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Glosarium Medis",
+      "short_name": "Glosarium",
+      "url": "/glossary.html",
+      "icons": [
+        {
+          "src": "img/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Bandingkan Organ",
+      "short_name": "Bandingkan",
+      "url": "/compare.html",
+      "icons": [
+        {
+          "src": "img/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
